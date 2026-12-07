@@ -27,8 +27,10 @@
   var ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>';
 
   function $(s) { return document.querySelector(s); }
-  /* tons precalculados em JS (sem color-mix no CSS): cor misturada ao fundo claro #F5F5F7 */
+  /* tons precalculados em JS (sem color-mix no CSS): cor misturada ao fundo ativo (claro #F5F5F7 ou navy #16294E) */
   var CV = { "var(--chart-muted)": "#B4B4B6", "var(--chart-1)": "#B1BCD2", "var(--chart-2)": "#607868", "var(--fill-system-green)": "#00A665", "var(--fill-system-orange)": "#FF4D00" };
+  var DARK = false, DARK_BG = [22, 41, 78];
+  var DARK_C = { "#175440": "#3FB37F", "#0034DC": "#7B9AFF", "#203568": "#93A9DC", "#0F766E": "#2FB5A8", "#2563EB": "#6D8FF5" };
   function hex6(c) {
     c = CV[c] || String(c || "").trim();
     var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c); if (!m) return "#B4B4B6";
@@ -37,11 +39,14 @@
   }
   function rgbOf(c) { var x = hex6(c); return [parseInt(x.substr(1, 2), 16), parseInt(x.substr(3, 2), 16), parseInt(x.substr(5, 2), 16)]; }
   function mixBg(c, p) {
-    var a = rgbOf(c), bg = [245, 245, 247], o = "#";
+    var a = rgbOf(c), bg = DARK ? DARK_BG : [245, 245, 247], o = "#";
     for (var i = 0; i < 3; i++) { var v = Math.round(a[i] * p / 100 + bg[i] * (1 - p / 100)); o += (v < 16 ? "0" : "") + v.toString(16); }
     return o;
   }
-  function tv(n, c) { return "--" + n + ":" + c + [7, 10, 12, 18, 26].map(function (p) { return ";--" + n + p + ":" + mixBg(c, p); }).join(""); }
+  function tv(n, c) {
+    if (DARK) c = DARK_C[hex6(c)] || hex6(c);
+    return "--" + n + ":" + c + [7, 10, 12, 18, 26].map(function (p) { return ";--" + n + p + ":" + mixBg(c, p); }).join("");
+  }
   function uid() { return Math.random().toString(36).slice(2, 10); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -723,7 +728,7 @@
     return '<article class="x-card' + (ex ? " x-xc" + (done ? " x-xc--done" : "") : "") + '" data-id="' + d.id + '" style="' + tv("cc", c.color) + '" tabindex="0" aria-label="' + esc(d.title) + '">' +
       '<span class="x-thumb">' + logo(c) + "</span>" +
       '<div><h4>' + esc(d.title) + "</h4>" +
-      '<div class="x-meta">' + cchip(c) + (d.type ? "<span>" + esc(d.type) + "</span>" : "") +
+      '<div class="x-meta">' + cchip(c) + typeTag(d.type) +
       (d.start ? "<span>Início: " + fmt(d.start) + "</span>" : "") + "<span>Postagem: " + fmt(d.post) + "</span>" +
       (d.media && d.media.length ? '<span class="x-obs" title="' + d.media.length + ' arquivos">' + MEDIA_ICON + d.media.length + "</span>" : "") +
       (d.notes && d.notes.length ? '<span class="x-obs" title="' + d.notes.length + ' OBS">' + ICON + d.notes.length + "</span>" : "") +
@@ -763,7 +768,7 @@
     var c = cli(d.clientId);
     return '<article class="x-card x-card--mini" data-id="' + d.id + '" style="' + tv("cc", c.color) + '" tabindex="0" aria-label="' + esc(d.title) + ', abrir para editar">' +
       '<span class="x-thumb">' + logo(c) + "</span>" +
-      '<div><h4>' + esc(d.title) + '</h4><div class="x-meta"><span class="x-cchip x-cct" style="' + tv("cc", c.color) + '">' + esc(c.short) + "</span>" + (d.type ? "<span>" + esc(d.type) + "</span>" : "") + "<span>" + fmt(dDate(d)) + "</span></div></div></article>";
+      '<div><h4>' + esc(d.title) + '</h4><div class="x-meta"><span class="x-cchip x-cct" style="' + tv("cc", c.color) + '">' + esc(c.short) + "</span>" + typeTag(d.type) + "<span>" + fmt(dDate(d)) + "</span></div></div></article>";
   }
   $("#board").addEventListener("click", function (e) {
     if (e.target.closest("[data-new]")) { openDem(null); return; }
@@ -965,6 +970,12 @@
 
   /* arquivos do conteúdo */
   var MEDIA_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.8" cy="6.3" r="1.1"/><path d="M2.5 12l3.8-3.6 2.4 2.2 2-1.8 2.8 2.7"/></svg>';
+  var IC_CAMERA = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h1.6l1-1.5h3.8l1 1.5h1.6A1.5 1.5 0 0 1 14 5.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/><circle cx="8" cy="8.2" r="2.4"/></svg>';
+  var IC_FILM = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 3v10M11 3v10M2 6h3M2 10h3M11 6h3M11 10h3"/></svg>';
+  var IC_LAYERS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 14 5 8 8 2 5z"/><path d="M2.7 8.2 8 10.9l5.3-2.7M2.7 11.2 8 13.9l5.3-2.7"/></svg>';
+  var IC_BRUSH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.7 2.3c-2.2.5-5 2.7-6.4 4.6l1.8 1.8c1.9-1.4 4.1-4.2 4.6-6.4a.47.47 0 0 0-.6-.6z"/><path d="M6.6 7.6c-1.4.2-2.3 1.2-2.5 2.6-.2 1.2-.8 1.9-1.9 2.3 1.1.9 2.6 1.2 3.8.7 1.3-.5 2.1-1.6 2.2-3z"/></svg>';
+  var TYPE_ICONS = { "V\u00eddeo": IC_FILM, "Motion Designer": IC_FILM, "Carrossel": IC_LAYERS, "Designer": IC_BRUSH, "Externa": IC_CAMERA };
+  function typeTag(t) { return t ? '<span class="x-type">' + (TYPE_ICONS[t] || IC_FILM) + esc(t) + "</span>" : ""; }
   var LINK_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2.2-2.2a2.6 2.6 0 0 0-3.7-3.7l-.9.9M9.2 6.8a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.9-.9"/></svg>';
   var PLAY = '<span class="x-play" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.2v9.6L13 8z"/></svg></span>';
   var X_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
@@ -1172,7 +1183,7 @@
       D.forEach(function (x) {
         var c = cli(x.clientId).color;
         if (x.start === iso) { n++; mk += '<span class="x-mk" data-dem="' + x.id + '" style="' + tv("cc", c) + '" title="Início: ' + esc(x.title) + '"><b>Início</b> ' + esc(x.title) + "</span>"; }
-        if (x.post === iso) { n++; mk += '<span class="x-mk" data-dem="' + x.id + '" style="' + tv("cc", c) + '" title="Postagem: ' + esc(x.title) + '"><b>Postagem</b> ' + esc(x.title) + "</span>"; }
+        if (x.post === iso) { n++; mk += '<span class="x-mk is-post" data-dem="' + x.id + '" style="' + tv("cc", c) + '" title="Postagem: ' + esc(x.title) + '"><b>Postagem</b> ' + esc(x.title) + "</span>"; }
       });
       h += '<div class="x-day' + (iso === today ? " is-today" : "") + (iso === selDate ? " is-sel" : "") + (full ? " is-full" : "") + '" data-date="' + iso + '" role="button" tabindex="0" aria-pressed="' + (iso === selDate) + '" aria-label="' + d + " de " + MESES[m] + (n ? ", " + n + " itens" : "") + (full ? ", semana cheia" : "") + '"><span class="x-dn">' + d + '</span><span class="x-mks">' + mk + "</span></div>";
     }
@@ -1180,7 +1191,7 @@
     for (var j = 0; j < tail; j++) h += '<div class="x-day is-out" aria-hidden="true"></div>';
     setHTML($("#cal"), h);
     if (setHTML($("#legend"), S.clients.filter(function (x) { return !fc || x.id === fc; }).map(function (x) { return cchip(cli(x.id)); }).join("") +
-      '<span class="x-meta">● compromisso &nbsp; ○ início/postagem</span>' +
+      '<span class="x-meta">● postagem / compromisso &nbsp; ○ início</span>' +
       '<span class="x-meta"><span class="x-fullkey" aria-hidden="true"></span>semana cheia (' + WEEK_MAX + '+ trabalhos)</span>')) hydrate($("#legend"));
     renderDay(); renderUpcoming();
   }
@@ -1194,7 +1205,7 @@
   function demItem(x, what) {
     var c = cli(x.clientId), p = selDate.split("-");
     return '<li data-dem="' + x.id + '" tabindex="0"><div class="x-date" style="' + tv("cc", c.color) + '"><b>' + p[2] + "</b><small>" + what + "</small></div><div><h4>" + esc(x.title) + '</h4><div class="x-meta">' +
-      badge(x.status, stColor(x.status)) + cchip(c) + (x.type ? "<span>" + esc(x.type) + "</span>" : "") + "</div></div></li>";
+      badge(x.status, stColor(x.status)) + cchip(c) + typeTag(x.type) + "</div></div></li>";
   }
   function renderDay() {
     var p = selDate.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]);
@@ -1378,7 +1389,7 @@
     if (!all.length) { setHTML(L, '<p class="x-empty">Nenhum prazo próximo ✓</p>'); return; }
     function line(d, late) {
       var c = cli(d.clientId);
-      return '<button class="x-alert' + (late ? " is-late" : "") + '" type="button" data-dem="' + d.id + '" style="' + tv("cc", c.color) + '"><span><b>' + esc(d.title) + '</b><span class="x-meta"><span class="x-cchip x-cct" style="' + tv("cc", c.color) + '">' + esc(c.short) + "</span>" + (d.type ? "<span>" + esc(d.type) + "</span>" : "") + "</span></span><time datetime=\"" + d.post + '">' + dayLabel(d.post) + "</time></button>";
+      return '<button class="x-alert' + (late ? " is-late" : "") + '" type="button" data-dem="' + d.id + '" style="' + tv("cc", c.color) + '"><span><b>' + esc(d.title) + '</b><span class="x-meta"><span class="x-cchip x-cct" style="' + tv("cc", c.color) + '">' + esc(c.short) + "</span>" + typeTag(d.type) + "</span></span><time datetime=\"" + d.post + '">' + dayLabel(d.post) + "</time></button>";
     }
     var G = [
       ["Atrasadas", "is-late", all.filter(function (d) { return d.post < t; }), true],
@@ -1800,9 +1811,22 @@
     p.then(function () { toast("Dados copiados ✓"); }, function () { toast("Não consegui copiar — selecione e copie os dados na tela."); });
   });
 
+  /* modo escuro (navy #16294E, igual ao login) */
+  var THEME_KEY = "gestao-theme";
+  function setTheme(t, save) {
+    DARK = t === "dark";
+    document.documentElement.dataset.theme = t;
+    try { if (save) localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    $("#bTheme").textContent = DARK ? "Modo claro" : "Modo escuro";
+    renderAll();
+  }
+  $("#bTheme").addEventListener("click", function () { setTheme(DARK ? "light" : "dark", true); });
+
   function renderAll() { renderBoard(); renderCal(); renderAvisos(); }
   fillClientSelects();
   applyTheme();
+  DARK = document.documentElement.dataset.theme === "dark";
+  $("#bTheme").textContent = DARK ? "Modo claro" : "Modo escuro";
   renderChips();
   renderAll();
   restore();
