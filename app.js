@@ -627,6 +627,7 @@
     if (!OPEN[k]) moreBusy[k] = false;
   }, true);
   function donePlan(list, title, key) {
+    var velho = key === "__done", word = velho ? "conclu\u00edda" : "postada";
     var items = list.slice().sort(function (a, b) { return (b.post || "").localeCompare(a.post || ""); }).map(function (d) { return { k: "c:" + d.id, d: d }; });
     var sum = "";
     if (items.length) {
@@ -641,22 +642,25 @@
       }).join("");
       sum = '<div class="x-xsum"><h5>Postadas por cliente</h5><ul class="x-xrow">' + cl + '</ul><h5>Postadas por mês</h5><ul class="x-xrow">' + ml + "</ul></div>";
     }
-    return { k: key, n: items.length, sum: badge(title, stColor("Postado")) + '<span class="x-n x-hd" aria-label="' + title + ': ' + items.length + ' postadas"><b>' + items.length + "</b>&nbsp;" + (items.length === 1 ? "postada" : "postadas") + "</span>", xs: sum,
-      items: items.length ? items : [{ k: "e", h: '<p class="x-empty">Nada postado ainda.</p>' }] };
+    return { k: key, n: items.length, sum: badge(title, stColor("Postado")) + '<span class="x-n x-hd" aria-label="' + title + ': ' + items.length + ' ' + word + 's"><b>' + items.length + "</b>&nbsp;" + (items.length === 1 ? word : word + "s") + "</span>", xs: sum,
+      items: items.length ? items : [{ k: "e", h: '<p class="x-empty">' + (velho ? "Nenhuma demanda conclu\u00edda h\u00e1 mais de 30 dias." : "Nada postado ainda.") + "</p>" }] };
   }
   function boardPlan(list, fs) {
     var exts = list.filter(function (d) { return isExtD(d) && (!fs || d.status === fs); });
     var norm = list.filter(function (d) { return !isExtD(d); });
     var showExt = !fs || exts.length || fs === CAPT, G = [];
     var posted = norm.filter(function (d) { return d.status === "Postado"; });
+    var corte = addDays(todayISO(), -30);
+    var recent = posted.filter(function (d) { return !d.post || d.post >= corte; });
+    var velhas = posted.filter(function (d) { return d.post && d.post < corte; });
     STATUS.filter(function (s) { return !fs || s[0] === fs; }).forEach(function (s) {
       if (s[0] === "Standby" && !fs) G.push(extPlan(exts));
       var items = norm.filter(function (d) { return d.status === s[0] || (s[0] === "Demanda" && isCapt(d)); }).sort(function (a, b) { return (a.post || "9").localeCompare(b.post || "9"); });
       G.push({ k: s[0], n: items.length, sum: badge(s[0], s[1]) + '<span class="x-n" aria-label="' + items.length + ' demandas">' + items.length + "</span>", xs: "",
         items: items.length ? items.map(function (d) { return { k: "c:" + d.id, d: d }; }) : [{ k: "e", h: '<p class="x-empty">Nenhuma demanda neste status.</p>' }] });
-      if (s[0] === "Postado") G.push(donePlan(posted, "Postados", "__postados"));
+      if (s[0] === "Postado") G.push(donePlan(recent, "Postados", "__postados"));
     });
-    if (!fs || fs === "Postado") G.push(donePlan(posted, "Concluídas", "__done"));
+    if (!fs || fs === "Postado") G.push(donePlan(velhas, "Concluídas", "__done"));
     if (fs && showExt) { if (fs === CAPT) G.unshift(extPlan(exts)); else G.push(extPlan(exts)); }
     return G;
   }
@@ -1672,6 +1676,8 @@
     /* baixa os dados já com a sessão do usuário */
     loaded = false; loadFailed = false; lastSig = ""; SERVER_IDS = {};
     setSync("loading"); sync(true);
+    /* apaga as demandas concluídas há mais de 30 dias (se o script do banco ainda não foi rodado, ignora) */
+    sb.rpc("limpar_concluidas");
     clearInterval(expT);
     if (p.expira_em) { expTick(); expT = setInterval(expTick, 30000); }
     var hello = null;
