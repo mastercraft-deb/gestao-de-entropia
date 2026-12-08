@@ -628,7 +628,20 @@
   }, true);
   function donePlan(list) {
     var items = list.slice().sort(function (a, b) { return (b.post || "").localeCompare(a.post || ""); }).map(function (d) { return { k: "c:" + d.id, d: d }; });
-    return { k: "__done", n: items.length, sum: badge("Concluídas", stColor("Postado")) + '<span class="x-n" aria-label="' + items.length + ' demandas">' + items.length + "</span>", xs: "",
+    var sum = "";
+    if (items.length) {
+      var pc = {}, pm = {};
+      items.forEach(function (u) { var d = u.d; pc[d.clientId] = (pc[d.clientId] || 0) + 1; var m = (d.post || "").slice(0, 7); pm[m] = (pm[m] || 0) + 1; });
+      var cIds = S.clients.map(function (c) { return c.id; }).filter(function (id) { return BRAND[id] && (!fc || id === fc); });
+      Object.keys(pc).forEach(function (id) { if (cIds.indexOf(id) < 0) cIds.push(id); });
+      var cl = cIds.map(function (id) { var c = cli(id); return '<li><span class="x-cchip x-cct" style="' + tv("cc", c.color) + '">' + logo(c) + "<span>" + esc(c.name) + "</span></span><b>" + (pc[id] || 0) + "</b></li>"; }).join("");
+      var ml = Object.keys(pm).sort(function (a, b) { return !a ? 1 : !b ? -1 : b.localeCompare(a); }).map(function (m) {
+        var t = m ? MESES[+m.slice(5, 7) - 1] + " " + m.slice(0, 4) : "Sem data";
+        return "<li><span>" + t + "</span><b>" + pm[m] + "</b></li>";
+      }).join("");
+      sum = '<div class="x-xsum"><h5>Postadas por cliente</h5><ul class="x-xrow">' + cl + '</ul><h5>Postadas por mês</h5><ul class="x-xrow">' + ml + "</ul></div>";
+    }
+    return { k: "__done", n: items.length, sum: badge("Concluídas", stColor("Postado")) + '<span class="x-n x-hd" aria-label="Concluídas: ' + items.length + ' postadas"><b>' + items.length + "</b>&nbsp;" + (items.length === 1 ? "postada" : "postadas") + "</span>", xs: sum,
       items: items.length ? items : [{ k: "e", h: '<p class="x-empty">Nada concluído ainda.</p>' }] };
   }
   function boardPlan(list, fs) {
@@ -637,11 +650,11 @@
     var showExt = !fs || exts.length || fs === CAPT, G = [];
     var posted = norm.filter(function (d) { return d.status === "Postado"; });
     STATUS.filter(function (s) { return !fs || s[0] === fs; }).forEach(function (s) {
-      if (s[0] === "Postado") { G.push(donePlan(posted)); return; }
       if (s[0] === "Standby" && !fs) G.push(extPlan(exts));
       var items = norm.filter(function (d) { return d.status === s[0] || (s[0] === "Demanda" && isCapt(d)); }).sort(function (a, b) { return (a.post || "9").localeCompare(b.post || "9"); });
       G.push({ k: s[0], n: items.length, sum: badge(s[0], s[1]) + '<span class="x-n" aria-label="' + items.length + ' demandas">' + items.length + "</span>", xs: "",
         items: items.length ? items.map(function (d) { return { k: "c:" + d.id, d: d }; }) : [{ k: "e", h: '<p class="x-empty">Nenhuma demanda neste status.</p>' }] });
+      if (s[0] === "Postado") G.push(donePlan(posted));
     });
     if (fs === "Postado") G.push(donePlan(posted));
     if (fs && showExt) { if (fs === CAPT) G.unshift(extPlan(exts)); else G.push(extPlan(exts)); }
