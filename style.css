@@ -773,12 +773,9 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 /* ===== 3. Sistema: Gestão de Conteúdo (antes: <style> do index.html) ===== */
 /* GPU-safe: cores precalculadas em JS (sem color-mix), sem sombras/máscaras/filtros/camadas fixas */
 :root, :root[data-theme="light"] { color-scheme: light; }
-/* modo escuro: fundo navy #16294E, igual ao do login */
+/* modo escuro: tons cinza (tokens do Hark já viram sozinhos com color-scheme) */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --fill-primary-on: #16294E;
-  --fill-tertiary: #1E3058;
-  --fill-segment: #2B3D68;
   --hd-tint: rgba(245, 245, 247, 0.14);
 }
 /* identity: each client's palette lands in these vars (set by JS) */
@@ -1084,8 +1081,8 @@ dialog.x-lb::backdrop { background: rgba(0, 0, 0, 0.6); }
 
 /* modo escuro: ajustes pontuais (cores fixas que não viram com os tokens) */
 :root[data-theme="dark"] .x-avisos .x-ghd .x-badge { --bc18: rgba(255, 77, 0, 0.22); }
-:root[data-theme="dark"] .x-xc { --xc: #6D8FF5; --xc9: #1F3160; --xc30: rgba(109, 143, 245, 0.4); }
-:root[data-theme="dark"] .x-xc--done { --xc: #34C57C; --xc9: #1C3A2C; --xc30: rgba(52, 197, 124, 0.4); }
+:root[data-theme="dark"] .x-xc { --xc: #6D8FF5; --xc9: #242732; --xc30: rgba(109, 143, 245, 0.4); }
+:root[data-theme="dark"] .x-xc--done { --xc: #34C57C; --xc9: #1F2C27; --xc30: rgba(52, 197, 124, 0.4); }
 :root[data-theme="dark"] .x-capt { background: #3B82F6; }
 :root[data-theme="dark"] .x-capt:focus-visible { outline-color: #F5F5F7; }
 :root[data-theme="dark"] .x-cact .x-del, :root[data-theme="dark"] .x-foot .x-del { color: #F1555B; }
