@@ -888,6 +888,7 @@ textarea.x-in { min-height: 88px; resize: vertical; }
 .x-xc .x-cact { justify-content: flex-end; }
 .x-xsub { margin: 0; padding: 4px 4px 0; font: var(--type-caption); color: var(--text-secondary); }
 .x-ext .x-hd b { color: #187B3D; }
+.x-group[data-st="__done"] .x-hd b, .x-group[data-st="__postados"] .x-hd b { color: #7C3AED; }
 .x-card--mini { grid-template-columns: auto minmax(0, 1fr); padding: 8px 12px; min-height: var(--tap); gap: 4px 10px; }
 .x-card--mini .x-thumb .x-logo, .x-card--mini .x-thumb .x-av { width: 32px; height: 32px; border-radius: 8px; font-size: 12px; }
 .x-card--mini h4 { margin: 0 0 2px; font: var(--type-label); }
