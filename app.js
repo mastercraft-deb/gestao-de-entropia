@@ -654,8 +654,9 @@
       var items = norm.filter(function (d) { return d.status === s[0] || (s[0] === "Demanda" && isCapt(d)); }).sort(function (a, b) { return (a.post || "9").localeCompare(b.post || "9"); });
       G.push({ k: s[0], n: items.length, sum: badge(s[0], s[1]) + '<span class="x-n" aria-label="' + items.length + ' demandas">' + items.length + "</span>", xs: "",
         items: items.length ? items.map(function (d) { return { k: "c:" + d.id, d: d }; }) : [{ k: "e", h: '<p class="x-empty">Nenhuma demanda neste status.</p>' }] });
+      if (s[0] === "Postado") G.push(donePlan(posted, "Postados", "__postados"));
     });
-    if (!fs || fs === "Postado") { G.push(donePlan(posted, "Postados", "__postados")); G.push(donePlan(posted, "Concluídas", "__done")); }
+    if (!fs || fs === "Postado") G.push(donePlan(posted, "Concluídas", "__done"));
     if (fs && showExt) { if (fs === CAPT) G.unshift(extPlan(exts)); else G.push(extPlan(exts)); }
     return G;
   }
