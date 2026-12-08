@@ -488,7 +488,6 @@
       /* só a aba visível é desenhada; a outra é atualizada quando abre */
       if (t.id === "tab-cal" && calDirty) renderCal();
       if (t.id === "tab-dem" && bDirty) renderBoard();
-      if (t.id === "tab-done" && doneDirty) renderDone();
       if (t.id === "tab-usr" && ME && ROLE === "adm") { if (!usrLoaded) renderUsers(); loadUsers(); }
     });
   });
@@ -627,16 +626,24 @@
     renderBoard();
     if (!OPEN[k]) moreBusy[k] = false;
   }, true);
+  function donePlan(list) {
+    var items = list.slice().sort(function (a, b) { return (b.post || "").localeCompare(a.post || ""); }).map(function (d) { return { k: "c:" + d.id, d: d }; });
+    return { k: "__done", n: items.length, sum: badge("Concluídas", stColor("Postado")) + '<span class="x-n" aria-label="' + items.length + ' demandas">' + items.length + "</span>", xs: "",
+      items: items.length ? items : [{ k: "e", h: '<p class="x-empty">Nada concluído ainda.</p>' }] };
+  }
   function boardPlan(list, fs) {
     var exts = list.filter(function (d) { return isExtD(d) && (!fs || d.status === fs); });
     var norm = list.filter(function (d) { return !isExtD(d); });
     var showExt = !fs || exts.length || fs === CAPT, G = [];
+    var posted = norm.filter(function (d) { return d.status === "Postado"; });
     STATUS.filter(function (s) { return !fs || s[0] === fs; }).forEach(function (s) {
+      if (s[0] === "Postado") { G.push(donePlan(posted)); return; }
       if (s[0] === "Standby" && !fs) G.push(extPlan(exts));
       var items = norm.filter(function (d) { return d.status === s[0] || (s[0] === "Demanda" && isCapt(d)); }).sort(function (a, b) { return (a.post || "9").localeCompare(b.post || "9"); });
       G.push({ k: s[0], n: items.length, sum: badge(s[0], s[1]) + '<span class="x-n" aria-label="' + items.length + ' demandas">' + items.length + "</span>", xs: "",
         items: items.length ? items.map(function (d) { return { k: "c:" + d.id, d: d }; }) : [{ k: "e", h: '<p class="x-empty">Nenhuma demanda neste status.</p>' }] });
     });
+    if (fs === "Postado") G.push(donePlan(posted));
     if (fs && showExt) { if (fs === CAPT) G.unshift(extPlan(exts)); else G.push(extPlan(exts)); }
     return G;
   }
@@ -698,7 +705,7 @@
       var el = have[g.k]; delete have[g.k];
       if (!el) {
         var id = "gb" + ++gSeq;
-        el = mk('<div class="x-group' + (g.k === "__ext" ? " x-ext" : "") + '" data-st="' + esc(g.k) + '"><button class="x-ghd" type="button" aria-expanded="false" aria-controls="' + id + '" data-gk="' + esc(g.k) + '"></button>' +
+        el = mk('<div class="x-group' + (g.k === "__ext" || g.k === "__done" ? " x-ext" : "") + '" data-st="' + esc(g.k) + '"><button class="x-ghd" type="button" aria-expanded="false" aria-controls="' + id + '" data-gk="' + esc(g.k) + '"></button>' +
           '<div class="x-gbody" id="' + id + '" hidden><div class="x-list"></div><div class="x-more" data-more="' + esc(g.k) + '" hidden><button class="x-btn" type="button" data-morebtn></button></div></div></div>');
       }
       var hd = el.firstElementChild;
@@ -815,11 +822,9 @@
     if (d && !canEditDem(d)) { toast(PERM); e.target.value = d.status; return; }
     if (d) { d.status = e.target.value; put("demand", d); renderAll(); say("Status atualizado: " + d.status); }
   }
-  ["#board", "#doneBoard"].forEach(function (id) {
-    $(id).addEventListener("click", boardClick);
-    $(id).addEventListener("keydown", boardKey);
-    $(id).addEventListener("change", boardChange);
-  });
+  $("#board").addEventListener("click", boardClick);
+  $("#board").addEventListener("keydown", boardKey);
+  $("#board").addEventListener("change", boardChange);
 
   /* demand modal */
   var editDem = null, draftNotes = [], draftMedia = [], draftId = "", upN = {};
@@ -1169,7 +1174,7 @@
   function evs() { return S.events.filter(function (e) { return !fc || e.clientId === fc; }); }
   function dems() { return S.demands.filter(function (d) { return !fc || d.clientId === fc; }); }
   function byTime(a, b) { return (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")); }
-  var calDirty = true, doneDirty = true;
+  var calDirty = true;
   function renderCal() {
     if ($("#p-cal").hidden) { calDirty = true; return; }
     calDirty = false;
@@ -1828,17 +1833,7 @@
   }
   $("#bTheme").addEventListener("click", function () { setTheme(DARK ? "light" : "dark", true); });
 
-  function renderDone() {
-    if ($("#p-done").hidden) { doneDirty = true; return; }
-    doneDirty = false;
-    var list = S.demands.filter(function (d) { return d.status === "Postado" && (!fc || d.clientId === fc); })
-      .sort(function (a, b) { return (b.post || "").localeCompare(a.post || ""); });
-    var h = !loaded ? '<div class="x-blank" role="status"><p>' + (loadFailed ? "Sem conexão — tentando de novo…" : "Carregando…") + "</p></div>"
-      : list.length ? list.map(card).join("")
-      : '<div class="x-blank"><p>Nenhuma demanda concluída' + (fc ? " para " + esc(cli(fc).name) : "") + ".</p></div>";
-    if (setHTML($("#doneBoard"), h)) hydrate($("#doneBoard"));
-  }
-  function renderAll() { renderBoard(); renderDone(); renderCal(); renderAvisos(); }
+  function renderAll() { renderBoard(); renderCal(); renderAvisos(); }
   fillClientSelects();
   applyTheme();
   DARK = document.documentElement.dataset.theme === "dark";
