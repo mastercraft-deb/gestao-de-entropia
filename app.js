@@ -27,9 +27,9 @@
   var ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>';
 
   function $(s) { return document.querySelector(s); }
-  /* tons precalculados em JS (sem color-mix no CSS): cor misturada ao fundo ativo (claro #F5F5F7 ou navy #16294E) */
+  /* tons precalculados em JS (sem color-mix no CSS): cor misturada ao fundo ativo (claro #F5F5F7 ou escuro #1D1D1F) */
   var CV = { "var(--chart-muted)": "#B4B4B6", "var(--chart-1)": "#B1BCD2", "var(--chart-2)": "#607868", "var(--fill-system-green)": "#00A665", "var(--fill-system-orange)": "#FF4D00" };
-  var DARK = false, DARK_BG = [22, 41, 78];
+  var DARK = false, DARK_BG = [29, 29, 31];
   var DARK_C = { "#175440": "#3FB37F", "#0034DC": "#7B9AFF", "#203568": "#93A9DC", "#0F766E": "#2FB5A8", "#2563EB": "#6D8FF5" };
   function hex6(c) {
     c = CV[c] || String(c || "").trim();
@@ -488,6 +488,7 @@
       /* só a aba visível é desenhada; a outra é atualizada quando abre */
       if (t.id === "tab-cal" && calDirty) renderCal();
       if (t.id === "tab-dem" && bDirty) renderBoard();
+      if (t.id === "tab-done" && doneDirty) renderDone();
       if (t.id === "tab-usr" && ME && ROLE === "adm") { if (!usrLoaded) renderUsers(); loadUsers(); }
     });
   });
@@ -770,7 +771,7 @@
       '<span class="x-thumb">' + logo(c) + "</span>" +
       '<div><h4>' + esc(d.title) + '</h4><div class="x-meta"><span class="x-cchip x-cct" style="' + tv("cc", c.color) + '">' + esc(c.short) + "</span>" + typeTag(d.type) + "<span>" + fmt(dDate(d)) + "</span></div></div></article>";
   }
-  $("#board").addEventListener("click", function (e) {
+  function boardClick(e) {
     if (e.target.closest("[data-new]")) { openDem(null); return; }
     var lbb = e.target.closest("[data-lb]");
     if (lbb) {
@@ -804,15 +805,20 @@
     }
     if (e.target.closest(".x-move")) return;
     var c = e.target.closest(".x-card"); if (c) openDem(c.dataset.id);
-  });
-  $("#board").addEventListener("keydown", function (e) {
+  }
+  function boardKey(e) {
     if (e.key === "Enter" && e.target.classList.contains("x-card")) openDem(e.target.dataset.id);
-  });
-  $("#board").addEventListener("change", function (e) {
+  }
+  function boardChange(e) {
     if (!e.target.classList.contains("x-move")) return;
     var d = S.demands.find(function (x) { return x.id === e.target.closest(".x-card").dataset.id; });
     if (d && !canEditDem(d)) { toast(PERM); e.target.value = d.status; return; }
     if (d) { d.status = e.target.value; put("demand", d); renderAll(); say("Status atualizado: " + d.status); }
+  }
+  ["#board", "#doneBoard"].forEach(function (id) {
+    $(id).addEventListener("click", boardClick);
+    $(id).addEventListener("keydown", boardKey);
+    $(id).addEventListener("change", boardChange);
   });
 
   /* demand modal */
@@ -1163,7 +1169,7 @@
   function evs() { return S.events.filter(function (e) { return !fc || e.clientId === fc; }); }
   function dems() { return S.demands.filter(function (d) { return !fc || d.clientId === fc; }); }
   function byTime(a, b) { return (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")); }
-  var calDirty = true;
+  var calDirty = true, doneDirty = true;
   function renderCal() {
     if ($("#p-cal").hidden) { calDirty = true; return; }
     calDirty = false;
@@ -1811,7 +1817,7 @@
     p.then(function () { toast("Dados copiados ✓"); }, function () { toast("Não consegui copiar — selecione e copie os dados na tela."); });
   });
 
-  /* modo escuro (navy #16294E, igual ao login) */
+  /* modo escuro (tons cinza) */
   var THEME_KEY = "gestao-theme";
   function setTheme(t, save) {
     DARK = t === "dark";
@@ -1822,7 +1828,17 @@
   }
   $("#bTheme").addEventListener("click", function () { setTheme(DARK ? "light" : "dark", true); });
 
-  function renderAll() { renderBoard(); renderCal(); renderAvisos(); }
+  function renderDone() {
+    if ($("#p-done").hidden) { doneDirty = true; return; }
+    doneDirty = false;
+    var list = S.demands.filter(function (d) { return d.status === "Postado" && (!fc || d.clientId === fc); })
+      .sort(function (a, b) { return (b.post || "").localeCompare(a.post || ""); });
+    var h = !loaded ? '<div class="x-blank" role="status"><p>' + (loadFailed ? "Sem conexão — tentando de novo…" : "Carregando…") + "</p></div>"
+      : list.length ? list.map(card).join("")
+      : '<div class="x-blank"><p>Nenhuma demanda concluída' + (fc ? " para " + esc(cli(fc).name) : "") + ".</p></div>";
+    if (setHTML($("#doneBoard"), h)) hydrate($("#doneBoard"));
+  }
+  function renderAll() { renderBoard(); renderDone(); renderCal(); renderAvisos(); }
   fillClientSelects();
   applyTheme();
   DARK = document.documentElement.dataset.theme === "dark";
