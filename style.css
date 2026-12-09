@@ -777,7 +777,10 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --hd-tint: rgba(245, 245, 247, 0.14);
+  --btn-claro: #C8CAD0; /* cinza claro dos botões e abas que eram brancos (troque aqui para clarear ou escurecer) */
 }
+:root[data-theme="dark"] .x-app { --brand: var(--btn-claro); --brand-on: #1D1D1F; }
+:root[data-theme="dark"] .x-chip--all[aria-pressed="true"] { background: var(--btn-claro); border-color: var(--btn-claro); outline-color: var(--btn-claro); color: #1D1D1F; }
 /* identity: each client's palette lands in these vars (set by JS) */
 .x-app { --brand: var(--fill-primary); --brand-on: var(--text-primary-on); --hd-bg: var(--fill-tertiary); --hd-ink: var(--text-primary); --brand-2: transparent;
   min-width: 0; max-width: 100%; overflow-x: clip; font: var(--type-body); color: var(--text-primary); }
@@ -888,7 +891,7 @@ textarea.x-in { min-height: 88px; resize: vertical; }
 .x-xc .x-cact { justify-content: flex-end; }
 .x-xsub { margin: 0; padding: 4px 4px 0; font: var(--type-caption); color: var(--text-secondary); }
 .x-ext .x-hd b { color: #187B3D; }
-.x-group[data-st="__done"] .x-hd b, .x-group[data-st="__postados"] .x-hd b { color: #7C3AED; }
+.x-group[data-st="__done"] .x-hd b { color: #7C3AED; }
 .x-card--mini { grid-template-columns: auto minmax(0, 1fr); padding: 8px 12px; min-height: var(--tap); gap: 4px 10px; }
 .x-card--mini .x-thumb .x-logo, .x-card--mini .x-thumb .x-av { width: 32px; height: 32px; border-radius: 8px; font-size: 12px; }
 .x-card--mini h4 { margin: 0 0 2px; font: var(--type-label); }
