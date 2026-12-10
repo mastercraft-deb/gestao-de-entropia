@@ -647,8 +647,8 @@
       items: items.length ? items : [{ k: "e", h: '<p class="x-empty">' + (velho ? "Nada marcado como feito ainda." : "Nada postado ainda.") + "</p>" }] };
   }
   function boardPlan(list, fs) {
-    var exts = list.filter(function (d) { return isExtD(d) && (!fs || d.status === fs); });
-    var norm = list.filter(function (d) { return !isExtD(d); });
+    var exts = list.filter(function (d) { return isExtD(d) && (!fs || d.status === fs) && (!d.status || d.status === "Demanda" || d.status === CAPT); });
+    var norm = list.filter(function (d) { return !isExtD(d) || (d.status && d.status !== "Demanda" && d.status !== CAPT); });
     var showExt = !fs || exts.length || fs === CAPT, G = [];
     var posted = norm.filter(function (d) { return d.status === "Postado"; });
     var corte = addDays(todayISO(), -30);
