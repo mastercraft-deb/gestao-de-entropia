@@ -2,6 +2,7 @@
   var KEY = "gestao-ig-v2";
   var STATUS = [
     ["Demanda", "#E5A800"],
+    ["Outros", "#0F9D8F"],
     ["Em produção", "#2563EB"],
     ["Aprovação", "#DB2777"],
     ["Alteração", "#E5532D"],
@@ -33,7 +34,7 @@
   /* tons precalculados em JS (sem color-mix no CSS): cor misturada ao fundo ativo (claro #F5F5F7 ou escuro #1D1D1F) */
   var CV = { "var(--chart-muted)": "#B4B4B6", "var(--chart-1)": "#B1BCD2", "var(--chart-2)": "#607868", "var(--fill-system-green)": "#00A665", "var(--fill-system-orange)": "#FF4D00" };
   var DARK = false, DARK_BG = [29, 29, 31];
-  var DARK_C = { "#175440": "#3FB37F", "#0034DC": "#7B9AFF", "#203568": "#93A9DC", "#0F766E": "#2FB5A8", "#2563EB": "#6D8FF5", "#16A34A": "#4ADE80", "#64748B": "#A7B4C8" };
+  var DARK_C = { "#175440": "#3FB37F", "#0034DC": "#7B9AFF", "#203568": "#93A9DC", "#0F766E": "#2FB5A8", "#2563EB": "#6D8FF5", "#16A34A": "#4ADE80", "#64748B": "#A7B4C8", "#0F9D8F": "#2DD4BF" };
   function hex6(c) {
     c = CV[c] || String(c || "").trim();
     var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c); if (!m) return "#B4B4B6";
