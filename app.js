@@ -16,6 +16,9 @@
       pal: ["#203568", "#54BD82", "#00A651", "#FFF200", "#585B5D"] },
     pa: { short: "Paraíso", color: "#0034DC", c2: "#EAB312", hdBg: "#FEE9E4", hdInk: "#01338F", on: "#FFFFFF", lb: "#FEE9E4", tone: "Caloroso, vibrante",
       pal: ["#0034DC", "#01338F", "#EAB312", "#F2CD03", "#009BDC", "#FEE9E4", "#E8389A", "#E16633", "#3B3B3B"] },
+    /* "Outros": tarefas que não se encaixam em nenhum cliente; sem logo, usa um selo de três pontos */
+    ou: { short: "Outros", color: "#64748B", c2: "#94A3B8", hdBg: "#475569", hdInk: "#FFFFFF", on: "#FFFFFF", lb: "transparent", tone: "Tarefas diversas", mark: "\u2022\u2022\u2022",
+      pal: ["#475569", "#64748B", "#94A3B8", "#CBD5E1", "#1E293B"] },
   };
   var AUTO = ["#7C3AED", "#D97706", "#0891B2", "#BE185D", "#4D7C0F", "#9A3412", "#475569"];
   var TRASH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg>';
@@ -30,7 +33,7 @@
   /* tons precalculados em JS (sem color-mix no CSS): cor misturada ao fundo ativo (claro #F5F5F7 ou escuro #1D1D1F) */
   var CV = { "var(--chart-muted)": "#B4B4B6", "var(--chart-1)": "#B1BCD2", "var(--chart-2)": "#607868", "var(--fill-system-green)": "#00A665", "var(--fill-system-orange)": "#FF4D00" };
   var DARK = false, DARK_BG = [29, 29, 31];
-  var DARK_C = { "#175440": "#3FB37F", "#0034DC": "#7B9AFF", "#203568": "#93A9DC", "#0F766E": "#2FB5A8", "#2563EB": "#6D8FF5" };
+  var DARK_C = { "#175440": "#3FB37F", "#0034DC": "#7B9AFF", "#203568": "#93A9DC", "#0F766E": "#2FB5A8", "#2563EB": "#6D8FF5", "#16A34A": "#4ADE80", "#64748B": "#A7B4C8" };
   function hex6(c) {
     c = CV[c] || String(c || "").trim();
     var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c); if (!m) return "#B4B4B6";
@@ -55,11 +58,12 @@
   function fmt(iso) { if (!iso) return "—"; var p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
   function fmtTs(ts) { var d = new Date(ts); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
   var CAPT = "Captado", CAPT_C = "#0F766E";
+  var FEITOS = "Feitos", FEITOS_C = "#16A34A";
   function isExt(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().indexOf("externa") > -1; }
   function isCapt(d) { return d.status === CAPT; }
   function isExtD(d) { return d.type === "Externa" || isExt(d.title); }
-  function stNames(title, type) { var l = STATUS.map(function (s) { return s[0]; }); if (isExt(title) || type === "Externa") l.splice(l.length - 1, 0, CAPT); return l; }
-  function stColor(s) { if (s === CAPT) return CAPT_C; for (var i = 0; i < STATUS.length; i++) if (STATUS[i][0] === s) return STATUS[i][1]; return "var(--chart-muted)"; }
+  function stNames(title, type) { var l = STATUS.map(function (s) { return s[0]; }); if (isExt(title) || type === "Externa") l.splice(l.length - 1, 0, CAPT); l.splice(l.length - 1, 0, FEITOS); return l; }
+  function stColor(s) { if (s === CAPT) return CAPT_C; if (s === FEITOS) return FEITOS_C; for (var i = 0; i < STATUS.length; i++) if (STATUS[i][0] === s) return STATUS[i][1]; return "var(--chart-muted)"; }
   function cli(id) {
     var c = S.clients.find(function (x) { return x.id === id; });
     if (!c) return { id: "", name: "Sem cliente", short: "Sem cliente", color: "#8E8E93" };
@@ -69,6 +73,7 @@
   function initials(n) { var w = String(n).trim().split(/\s+/).filter(function (x) { return x.length > 2 || /^[A-ZÀ-Ý]/.test(x); }); if (!w.length) w = [String(n)]; return esc(((w[0] || "")[0] || "?") + (w.length > 1 ? w[w.length - 1][0] : (w[0][1] || ""))).toUpperCase(); }
   function logo(c, cls) {
     var b = BRAND[c.id];
+    if (b && b.mark) return '<span class="x-av ' + (cls || "") + '" style="' + tv("cc", b.color) + '" aria-hidden="true">' + b.mark + "</span>";
     if (b) return '<span class="x-logo ' + (cls || "") + '" data-logo="' + c.id + '" style="--lb:' + b.lb + '"></span>';
     return '<span class="x-av ' + (cls || "") + '" style="' + tv("cc", c.color) + '" aria-hidden="true">' + (c.id ? initials(c.name) : "?") + "</span>";
   }
@@ -87,7 +92,7 @@
   function opts(list, sel, all) { return (all ? '<option value="">' + all + "</option>" : "") + list.map(function (v) { return '<option value="' + esc(v) + '"' + (v === sel ? " selected" : "") + ">" + esc(v) + "</option>"; }).join(""); }
 
   function defaults() {
-    return { clients: [{ id: "cp", name: "Colégio Português", color: BRAND.cp.color }, { id: "fl", name: "Faculdade Lusófona", color: BRAND.fl.color }, { id: "pa", name: "Colégio Paraíso", color: BRAND.pa.color }], demands: [], events: [] };
+    return { clients: [{ id: "cp", name: "Colégio Português", color: BRAND.cp.color }, { id: "fl", name: "Faculdade Lusófona", color: BRAND.fl.color }, { id: "pa", name: "Colégio Paraíso", color: BRAND.pa.color }, { id: "ou", name: "Outros", color: BRAND.ou.color }], demands: [], events: [] };
   }
   function valid(d) { return d && Array.isArray(d.clients) && Array.isArray(d.demands) && Array.isArray(d.events); }
   var OLD_DEM = "Demanda aprovação";
@@ -274,7 +279,7 @@
   window.addEventListener("beforeunload", function (e) { if (pendingIds().length) { e.preventDefault(); e.returnValue = ""; } });
 
   /* leitura: reconstrói S a partir das linhas, mantendo por cima as gravações locais mais novas */
-  var CORDER = ["cp", "fl", "pa"];
+  var CORDER = ["cp", "fl", "pa", "ou"];
   function apply(rows, startedAt) {
     var d = { clients: defaults().clients, demands: [], events: [] };
     var L = { demand: d.demands, event: d.events, client: d.clients };
@@ -642,8 +647,8 @@
       }).join("");
       sum = '<div class="x-xsum"><h5>Feitos por cliente</h5><ul class="x-xrow">' + cl + '</ul><h5>Feitos por mês</h5><ul class="x-xrow">' + ml + "</ul></div>";
     }
-    return { k: key, n: items.length, sum: badge(title, stColor("Postado")) + '<span class="x-n x-hd" aria-label="' + title + ': ' + items.length + ' ' + word + 's"><b>' + items.length + "</b>&nbsp;" + (items.length === 1 ? word : word + "s") + "</span>", xs: sum,
-      items: items.length ? items : [{ k: "e", h: '<p class="x-empty">' + (velho ? "Nenhuma demanda feita h\u00e1 mais de 30 dias." : "Nada postado ainda.") + "</p>" }] };
+    return { k: key, n: items.length, sum: badge(title, stColor(FEITOS)) + '<span class="x-n x-hd" aria-label="' + title + ': ' + items.length + ' ' + word + 's"><b>' + items.length + "</b>&nbsp;" + (items.length === 1 ? word : word + "s") + "</span>", xs: sum,
+      items: items.length ? items : [{ k: "e", h: '<p class="x-empty">' + (velho ? "Nada marcado como feito ainda." : "Nada postado ainda.") + "</p>" }] };
   }
   function boardPlan(list, fs) {
     var exts = list.filter(function (d) { return isExtD(d) && (!fs || d.status === fs); });
@@ -653,13 +658,14 @@
     var corte = addDays(todayISO(), -30);
     var recent = posted.filter(function (d) { return !d.post || d.post >= corte; });
     var velhas = posted.filter(function (d) { return d.post && d.post < corte; });
+    var feitos = norm.filter(function (d) { return d.status === FEITOS; });
     STATUS.filter(function (s) { return !fs || s[0] === fs; }).forEach(function (s) {
       if (s[0] === "Standby" && !fs) G.push(extPlan(exts));
       var items = (s[0] === "Postado" ? recent : norm).filter(function (d) { return d.status === s[0] || (s[0] === "Demanda" && isCapt(d)); }).sort(function (a, b) { return (a.post || "9").localeCompare(b.post || "9"); });
       G.push({ k: s[0], n: items.length, sum: badge(s[0], s[1]) + '<span class="x-n" aria-label="' + items.length + ' demandas">' + items.length + "</span>", xs: "",
         items: items.length ? items.map(function (d) { return { k: "c:" + d.id, d: d }; }) : [{ k: "e", h: '<p class="x-empty">Nenhuma demanda neste status.</p>' }] });
     });
-    if (!fs || fs === "Postado") G.push(donePlan(velhas, "Feitos", "__done"));
+    if (!fs || fs === "Postado" || fs === FEITOS) G.push(donePlan(feitos.concat(velhas), "Feitos", "__done"));
     if (fs && showExt) { if (fs === CAPT) G.unshift(extPlan(exts)); else G.push(extPlan(exts)); }
     return G;
   }
@@ -759,7 +765,8 @@
       (d.autorNome ? "<span>Criado por " + esc(d.autorNome) + "</span>" : "") + "</div>" + cardMedia(d) + "</div>" +
       '<div class="x-cact">' + xb + (ed ? '<select class="x-in x-move" aria-label="Mover status">' + opts(stNames(d.title, d.type), d.status) + "</select>" : badge(d.status, stColor(d.status))) +
       (capOf(d.desc) ? '<button class="x-btn" type="button" data-cap="' + d.id + '" aria-label="Copiar legenda de ' + esc(d.title) + '">Copiar legenda</button>' : "") +
-      (ed && d.status !== "Postado" && !ex ? '<button class="x-btn x-post" type="button" data-post="' + d.id + '" aria-label="Marcar ' + esc(d.title) + ' como Postado">Postado ✓</button>' : "") +
+      (ed && d.status !== "Postado" && d.status !== FEITOS && !ex ? '<button class="x-btn x-post" type="button" data-post="' + d.id + '" aria-label="Marcar ' + esc(d.title) + ' como Postado">Postado ✓</button>' : "") +
+      (ed && d.status !== FEITOS && !ex ? '<button class="x-btn x-feit" type="button" data-feit="' + d.id + '" aria-label="Marcar ' + esc(d.title) + ' como Feito">Feitos ✓</button>' : "") +
       (ed ? '<button class="x-del" type="button" data-del="' + d.id + '">' + DEL_HTML + "</button>" : "") + "</div></article>";
   }
   function dDate(d) { return d.post || d.start || ""; }
@@ -826,6 +833,13 @@
       if (pd) { pd.status = "Postado"; put("demand", pd); renderAll(); say("Status atualizado: Postado"); }
       return;
     }
+    var fb = e.target.closest("[data-feit]");
+    if (fb) {
+      var fd = S.demands.find(function (x) { return x.id === fb.dataset.feit; });
+      if (fd && !canEditDem(fd)) { toast(PERM); return; }
+      if (fd) { fd.status = FEITOS; fd.doneAt = todayISO(); put("demand", fd); renderAll(); say("Status atualizado: Feitos"); }
+      return;
+    }
     if (e.target.closest(".x-move")) return;
     var c = e.target.closest(".x-card"); if (c) openDem(c.dataset.id);
   }
@@ -836,7 +850,7 @@
     if (!e.target.classList.contains("x-move")) return;
     var d = S.demands.find(function (x) { return x.id === e.target.closest(".x-card").dataset.id; });
     if (d && !canEditDem(d)) { toast(PERM); e.target.value = d.status; return; }
-    if (d) { d.status = e.target.value; put("demand", d); renderAll(); say("Status atualizado: " + d.status); }
+    if (d) { d.status = e.target.value; d.doneAt = d.status === FEITOS ? (d.doneAt || todayISO()) : null; put("demand", d); renderAll(); say("Status atualizado: " + d.status); }
   }
   $("#board").addEventListener("click", boardClick);
   $("#board").addEventListener("keydown", boardKey);
@@ -988,7 +1002,7 @@
       var wn = weekCount(np, draftId);
       if (wn >= WEEK_MAX) { weekFull(wn, "#dPost", function () { saveDem(true); }); return; }
     }
-    var data = { title: title, clientId: cid, type: $("#dType").value, desc: $("#dDesc").value.trim(), status: $("#dStatus").value, start: $("#dStart").value, post: $("#dPost").value, notes: draftNotes, media: draftMedia.slice() };
+    var data = { title: title, clientId: cid, type: $("#dType").value, desc: $("#dDesc").value.trim(), status: $("#dStatus").value, start: $("#dStart").value, post: $("#dPost").value, notes: draftNotes, media: draftMedia.slice(), doneAt: $("#dStatus").value === FEITOS ? ((editDem && editDem.doneAt) || todayISO()) : null };
     var obj = editDem && S.demands.indexOf(editDem) > -1 ? editDem : S.demands.find(function (x) { return x.id === draftId; });
     if (obj) Object.assign(obj, data); else { obj = Object.assign({ id: draftId, autorId: ME.id, autorNome: ME.nome }, data); S.demands.push(obj); }
     put("demand", obj); $("#mDem").close(); renderAll(); say(editDem ? "Demanda atualizada." : "Demanda criada.");
@@ -1408,7 +1422,7 @@
     if (!loaded) { N.textContent = ""; setHTML(L, '<p class="x-empty">' + (loadFailed ? "Sem conexão — tentando de novo…" : "Carregando…") + "</p>"); return; }
     var t = todayISO(), lim = addDays(t, 3);
     var all = S.demands.filter(function (d) {
-      return (!fc || d.clientId === fc) && d.post && d.status !== "Postado" && d.status !== "Standby" && d.status !== CAPT && d.post <= lim;
+      return (!fc || d.clientId === fc) && d.post && d.status !== "Postado" && d.status !== "Standby" && d.status !== CAPT && d.status !== FEITOS && d.post <= lim;
     }).sort(function (a, b) { return a.post.localeCompare(b.post); });
     N.textContent = all.length; N.setAttribute("aria-label", all.length + " avisos");
     /* fechado: só a contagem; a lista só existe no DOM enquanto o quadro está aberto */
