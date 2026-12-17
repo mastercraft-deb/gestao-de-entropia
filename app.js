@@ -2,7 +2,7 @@
   var KEY = "gestao-ig-v2";
   var STATUS = [
     ["Demanda", "#E5A800"],
-    ["TI", "#0F9D8F"],
+    ["Outros", "#0F9D8F"],
     ["Em produção", "#2563EB"],
     ["Aprovação", "#DB2777"],
     ["Alteração", "#E5532D"],
@@ -17,8 +17,8 @@
       pal: ["#203568", "#54BD82", "#00A651", "#FFF200", "#585B5D"] },
     pa: { short: "Paraíso", color: "#0034DC", c2: "#EAB312", hdBg: "#FEE9E4", hdInk: "#01338F", on: "#FFFFFF", lb: "#FEE9E4", tone: "Caloroso, vibrante",
       pal: ["#0034DC", "#01338F", "#EAB312", "#F2CD03", "#009BDC", "#FEE9E4", "#E8389A", "#E16633", "#3B3B3B"] },
-    /* "Outros": tarefas que não se encaixam em nenhum cliente; sem logo, usa um selo de três pontos */
-    ou: { short: "Outros", color: "#64748B", c2: "#94A3B8", hdBg: "#475569", hdInk: "#FFFFFF", on: "#FFFFFF", lb: "transparent", tone: "Tarefas diversas", mark: "\u2022\u2022\u2022",
+    /* "TI": tarefas de tecnologia; sem logo, usa um selo de três pontos */
+    ou: { short: "TI", color: "#64748B", c2: "#94A3B8", hdBg: "#475569", hdInk: "#FFFFFF", on: "#FFFFFF", lb: "transparent", tone: "Tarefas de TI", mark: "\u2022\u2022\u2022",
       pal: ["#475569", "#64748B", "#94A3B8", "#CBD5E1", "#1E293B"] },
   };
   var AUTO = ["#7C3AED", "#D97706", "#0891B2", "#BE185D", "#4D7C0F", "#9A3412", "#475569"];
@@ -93,7 +93,7 @@
   function opts(list, sel, all) { return (all ? '<option value="">' + all + "</option>" : "") + list.map(function (v) { return '<option value="' + esc(v) + '"' + (v === sel ? " selected" : "") + ">" + esc(v) + "</option>"; }).join(""); }
 
   function defaults() {
-    return { clients: [{ id: "cp", name: "Colégio Português", color: BRAND.cp.color }, { id: "fl", name: "Faculdade Lusófona", color: BRAND.fl.color }, { id: "pa", name: "Colégio Paraíso", color: BRAND.pa.color }, { id: "ou", name: "Outros", color: BRAND.ou.color }], demands: [], events: [] };
+    return { clients: [{ id: "cp", name: "Colégio Português", color: BRAND.cp.color }, { id: "fl", name: "Faculdade Lusófona", color: BRAND.fl.color }, { id: "pa", name: "Colégio Paraíso", color: BRAND.pa.color }, { id: "ou", name: "TI", color: BRAND.ou.color }], demands: [], events: [] };
   }
   function valid(d) { return d && Array.isArray(d.clients) && Array.isArray(d.demands) && Array.isArray(d.events); }
   var OLD_DEM = "Demanda aprovação";
