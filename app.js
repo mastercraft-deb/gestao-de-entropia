@@ -2,7 +2,7 @@
   var KEY = "gestao-ig-v2";
   var STATUS = [
     ["Demanda", "#E5A800"],
-    ["Outros", "#0F9D8F"],
+    ["TI", "#0F9D8F"],
     ["Em produção", "#2563EB"],
     ["Aprovação", "#DB2777"],
     ["Alteração", "#E5532D"],
@@ -24,7 +24,7 @@
   var AUTO = ["#7C3AED", "#D97706", "#0891B2", "#BE185D", "#4D7C0F", "#9A3412", "#475569"];
   var TRASH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg>';
   var DEL_HTML = TRASH + "<span>Excluir</span>";
-  var TIPOS = ["Vídeo", "Carrossel", "Designer", "Motion Designer", "Externa"];
+  var TIPOS = ["V\u00eddeo", "Carrossel", "Designer", "Motion Designer", "Externa", "Outros"];
   var KINDS = ["Reunião", "Externa", "Evento fotos/vídeos"];
   var MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   var DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -1016,7 +1016,8 @@
   var IC_FILM = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 3v10M11 3v10M2 6h3M2 10h3M11 6h3M11 10h3"/></svg>';
   var IC_LAYERS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 14 5 8 8 2 5z"/><path d="M2.7 8.2 8 10.9l5.3-2.7M2.7 11.2 8 13.9l5.3-2.7"/></svg>';
   var IC_BRUSH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.7 2.3c-2.2.5-5 2.7-6.4 4.6l1.8 1.8c1.9-1.4 4.1-4.2 4.6-6.4a.47.47 0 0 0-.6-.6z"/><path d="M6.6 7.6c-1.4.2-2.3 1.2-2.5 2.6-.2 1.2-.8 1.9-1.9 2.3 1.1.9 2.6 1.2 3.8.7 1.3-.5 2.1-1.6 2.2-3z"/></svg>';
-  var TYPE_ICONS = { "V\u00eddeo": IC_FILM, "Motion Designer": IC_FILM, "Carrossel": IC_LAYERS, "Designer": IC_BRUSH, "Externa": IC_CAMERA };
+  var IC_DOTS = '<svg viewBox="0 0 16 16" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>';
+  var TYPE_ICONS = { "V\u00eddeo": IC_FILM, "Motion Designer": IC_FILM, "Carrossel": IC_LAYERS, "Designer": IC_BRUSH, "Externa": IC_CAMERA, "Outros": IC_DOTS };
   function typeTag(t) { return t ? '<span class="x-type">' + (TYPE_ICONS[t] || IC_FILM) + esc(t) + "</span>" : ""; }
   var LINK_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2.2-2.2a2.6 2.6 0 0 0-3.7-3.7l-.9.9M9.2 6.8a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.9-.9"/></svg>';
   var PLAY = '<span class="x-play" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.2v9.6L13 8z"/></svg></span>';
