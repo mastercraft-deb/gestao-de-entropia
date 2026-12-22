@@ -531,6 +531,12 @@
   /* clients */
   function fillClientSelects() {
     document.querySelectorAll(".x-cli").forEach(function (s) {
+      if (s.tagName !== "SELECT") {
+        var on = [].map.call(s.querySelectorAll("input:checked"), function (i) { return i.value; });
+        s.innerHTML = S.clients.map(function (c) { return '<label class="x-chopt"><input type="checkbox" value="' + c.id + '" />' + esc(c.name) + "</label>"; }).join("");
+        [].forEach.call(s.querySelectorAll("input"), function (i) { i.checked = on.indexOf(i.value) > -1; });
+        return;
+      }
       var v = s.value;
       s.innerHTML = '<option value="">Selecione…</option>' + S.clients.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("");
       s.value = v;
@@ -938,12 +944,13 @@
     $("#dRo").hidden = !ro;
     $("#dRo").textContent = active() ? "Somente leitura — você pode adicionar observações." : "Acesso temporário — somente leitura.";
     ["#dTitle", "#dClient", "#dType", "#dDesc", "#dStatus", "#dStart", "#dPost"].forEach(function (s) { $(s).disabled = ro; });
+    [].forEach.call($("#dClient").querySelectorAll("input"), function (i) { i.disabled = ro; });
     ["#dFixT", "#dFixD", "#aiGen", "#mAiNote", "#mTools", "#mDrop", "#mLinkRow", "#dSave"].forEach(function (s) { var el = $(s); if (el) el.hidden = ro; });
     $("#nRow").hidden = $("#nFix").hidden = !active();
     $("#dCancel").textContent = ro ? "Fechar" : "Cancelar";
     $("#dTitle").value = d ? d.title : "";
     var ids0 = d ? demClients(d) : (fc ? [fc] : []);
-    [].forEach.call($("#dClient").options, function (o) { o.selected = ids0.indexOf(o.value) > -1; });
+    [].forEach.call($("#dClient").querySelectorAll("input"), function (o) { o.checked = ids0.indexOf(o.value) > -1; });
     $("#dType").value = d ? d.type : TIPOS[0];
     dStOpts(d ? d.status : STATUS[0][0]);
     $("#dStart").value = d ? d.start : "";
@@ -998,7 +1005,7 @@
   function saveDem(force) {
     if (detBusy) return;
     if (!active() || demRO || (editDem && !canEditDem(editDem))) { if ($("#mDem").open && !demRO) toast(PERM); return; }
-    var title = $("#dTitle").value.trim(), cids = [].filter.call($("#dClient").options, function (o) { return o.selected; }).map(function (o) { return o.value; });
+    var title = $("#dTitle").value.trim(), cids = [].map.call($("#dClient").querySelectorAll("input:checked"), function (o) { return o.value; });
     if (!title || !cids.length) { $("#dErr").textContent = "Preencha o título e o cliente."; return; }
     if (upN[draftId]) { $("#dErr").textContent = "Aguarde o envio dos arquivos terminar."; return; }
     var np = $("#dPost").value;
@@ -1616,7 +1623,8 @@
   }
   function aiReset() { aiStop(); ai.lastText = ""; aiUI(); }
   function aiPrompt(title, useDesc) {
-    var cid = $("#dClient").value, type = $("#dType").value;
+    var csel = $("#dClient").querySelector("input:checked"), type = $("#dType").value;
+    var cid = csel ? csel.value : "";
     var c = cid ? cli(cid) : null, b = c ? BRAND[c.id] : null;
     var slides = type === "Carrossel" || type === "Designer";
     var desc = useDesc ? $("#dDesc").value.trim() : "";

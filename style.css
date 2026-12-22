@@ -788,8 +788,11 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 .x-panel, .x-board, .x-cal { min-width: 0; max-width: 100%; }
 .x-panel[hidden] { display: none; }
 button { font: inherit; }
-select.x-cli[multiple] { height: auto; padding: 4px; }
-select.x-cli[multiple] option { padding: 8px 10px; border-radius: 6px; }
+.x-cli { display: grid; gap: 4px; }
+.x-chopt { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--stroke-primary); cursor: pointer; font: var(--type-label); }
+.x-chopt:hover { background: var(--hover-wash); }
+.x-chopt input { width: 16px; height: 16px; flex: none; accent-color: var(--brand); }
+.x-chopt input:disabled { cursor: not-allowed; }
 .x-btn, .x-cta, .x-del { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); padding: 0 14px; border-radius: var(--r-s); font: var(--type-label); cursor: pointer; text-decoration: none; white-space: nowrap; }
 .x-btn { background: var(--fill-primary-on); color: var(--text-primary); border: 1px solid var(--stroke-primary); }
 .x-cta { background: var(--brand); color: var(--brand-on); border: 1px solid var(--brand); }
@@ -798,8 +801,9 @@ select.x-cli[multiple] option { padding: 8px 10px; border-radius: 6px; }
   .x-cta:hover { box-shadow: inset 0 0 0 100px var(--hover-wash-primary-on); }
 }
 .x-del { background: transparent; color: var(--fill-system-red); border: 1px solid rgba(218, 47, 53, 0.4); }
-.x-btn.x-cancel { background: transparent; color: #AB2A30; border-color: rgba(218, 47, 53, 0.45); }
-:root[data-theme="dark"] .x-btn.x-cancel { color: #F1555B; }
+.x-btn.x-cancel { background: #DA2F35; color: #FFFFFF; border-color: #DA2F35; }
+.x-btn.x-cancel:hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.12); }
+:root[data-theme="dark"] .x-btn.x-cancel { background: #F1555B; color: #FFFFFF; border-color: #F1555B; }
 .x-del svg, .x-btn svg { width: 16px; height: 16px; flex: none; }
 .x-sq { min-width: var(--tap); padding: 0; }
 :is(.x-btn, .x-cta, .x-del, .x-tab, .x-chip, .x-group > summary):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
