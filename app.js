@@ -1260,9 +1260,9 @@
         n++; mk += '<span class="x-mk is-event" data-ev="' + e.id + '" style="' + tv("cc", cli(e.clientId).color) + '" title="' + esc(e.kind + ": " + e.title) + '"><b>' + esc(e.start || "") + "</b> " + esc(e.title) + "</span>";
       });
       D.forEach(function (x) {
-        var c = cli(x.clientId).color;
-        if (x.start === iso) { n++; mk += '<span class="x-mk" data-dem="' + x.id + '" style="' + tv("cc", c) + '" title="Início: ' + esc(x.title) + '"><b>Início</b> ' + esc(x.title) + "</span>"; }
-        if (x.post === iso) { n++; mk += '<span class="x-mk is-post" data-dem="' + x.id + '" style="' + tv("cc", c) + '" title="Postagem: ' + esc(x.title) + '"><b>Postagem</b> ' + esc(x.title) + "</span>"; }
+        var cs = demClients(x);
+        if (x.start === iso) cs.forEach(function (id) { n++; mk += '<span class="x-mk" data-dem="' + x.id + '" style="' + tv("cc", cli(id).color) + '" title="Início: ' + esc(x.title) + (cs.length > 1 ? " \u2014 " + esc(cli(id).name) : "") + '"><b>Início</b> ' + esc(x.title) + "</span>"; });
+        if (x.post === iso) cs.forEach(function (id) { n++; mk += '<span class="x-mk is-post" data-dem="' + x.id + '" style="' + tv("cc", cli(id).color) + '" title="Postagem: ' + esc(x.title) + (cs.length > 1 ? " \u2014 " + esc(cli(id).name) : "") + '"><b>Postagem</b> ' + esc(x.title) + "</span>"; });
       });
       h += '<div class="x-day' + (iso === today ? " is-today" : "") + (iso === selDate ? " is-sel" : "") + (full ? " is-full" : "") + '" data-date="' + iso + '" role="button" tabindex="0" aria-pressed="' + (iso === selDate) + '" aria-label="' + d + " de " + MESES[m] + (n ? ", " + n + " itens" : "") + (full ? ", semana cheia" : "") + '"><span class="x-dn">' + d + '</span><span class="x-mks">' + mk + "</span></div>";
     }
@@ -1284,7 +1284,7 @@
   function demItem(x, what) {
     var c = cli(x.clientId), p = selDate.split("-");
     return '<li data-dem="' + x.id + '" tabindex="0"><div class="x-date" style="' + tv("cc", c.color) + '"><b>' + p[2] + "</b><small>" + what + "</small></div><div><h4>" + esc(x.title) + '</h4><div class="x-meta">' +
-      badge(x.status, stColor(x.status)) + cchip(c) + typeTag(x.type) + "</div></div></li>";
+      badge(x.status, stColor(x.status)) + demClients(x).map(function (id) { return cchip(cli(id)); }).join("") + typeTag(x.type) + "</div></div></li>";
   }
   function renderDay() {
     var p = selDate.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]);
