@@ -1171,7 +1171,15 @@
   /* lightbox */
   var LB = { list: [], i: 0, title: "" };
   var LBV = { z: 1, x: 0, y: 0 }, PAN = null;
-  function lbZoomApply() { var img = $("#lbStage").querySelector("img"); if (img) img.style.transform = "translate(" + LBV.x + "px, " + LBV.y + "px) scale(" + LBV.z + ")"; }
+  function lbZoomApply() {
+    var img = $("#lbStage").querySelector("img");
+    if (!img) return;
+    var r = $("#lbStage").getBoundingClientRect();
+    var mx = Math.max(0, (img.offsetWidth * LBV.z - r.width) / 2), my = Math.max(0, (img.offsetHeight * LBV.z - r.height) / 2);
+    LBV.x = Math.min(mx, Math.max(-mx, LBV.x));
+    LBV.y = Math.min(my, Math.max(-my, LBV.y));
+    img.style.transform = "translate(" + LBV.x + "px, " + LBV.y + "px) scale(" + LBV.z + ")";
+  }
   function lbZoomReset() { LBV.z = 1; LBV.x = 0; LBV.y = 0; lbZoomApply(); }
   function lbFullReq(on) {
     try {
