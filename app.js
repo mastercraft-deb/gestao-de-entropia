@@ -17,14 +17,14 @@
       pal: ["#203568", "#54BD82", "#00A651", "#FFF200", "#585B5D"] },
     pa: { short: "Paraíso", color: "#0034DC", c2: "#EAB312", hdBg: "#FEE9E4", hdInk: "#01338F", on: "#FFFFFF", lb: "#FEE9E4", tone: "Caloroso, vibrante",
       pal: ["#0034DC", "#01338F", "#EAB312", "#F2CD03", "#009BDC", "#FEE9E4", "#E8389A", "#E16633", "#3B3B3B"] },
-    /* "Outros": tarefas que não se encaixam em nenhum cliente; sem logo, usa um selo de três pontos */
-    ou: { short: "Outros", color: "#64748B", c2: "#94A3B8", hdBg: "#475569", hdInk: "#FFFFFF", on: "#FFFFFF", lb: "transparent", tone: "Tarefas diversas", mark: "\u2022\u2022\u2022",
+    /* "TI": tarefas de tecnologia; sem logo, usa um selo de três pontos */
+    ou: { short: "TI", color: "#64748B", c2: "#94A3B8", hdBg: "#475569", hdInk: "#FFFFFF", on: "#FFFFFF", lb: "transparent", tone: "Tarefas de TI", mark: "\u2022\u2022\u2022",
       pal: ["#475569", "#64748B", "#94A3B8", "#CBD5E1", "#1E293B"] },
   };
   var AUTO = ["#7C3AED", "#D97706", "#0891B2", "#BE185D", "#4D7C0F", "#9A3412", "#475569"];
   var TRASH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg>';
   var DEL_HTML = TRASH + "<span>Excluir</span>";
-  var TIPOS = ["Vídeo", "Carrossel", "Designer", "Motion Designer", "Externa"];
+  var TIPOS = ["V\u00eddeo", "Carrossel", "Designer", "Motion Designer", "Externa", "Outros"];
   var KINDS = ["Reunião", "Externa", "Evento fotos/vídeos"];
   var MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   var DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -93,7 +93,7 @@
   function opts(list, sel, all) { return (all ? '<option value="">' + all + "</option>" : "") + list.map(function (v) { return '<option value="' + esc(v) + '"' + (v === sel ? " selected" : "") + ">" + esc(v) + "</option>"; }).join(""); }
 
   function defaults() {
-    return { clients: [{ id: "cp", name: "Colégio Português", color: BRAND.cp.color }, { id: "fl", name: "Faculdade Lusófona", color: BRAND.fl.color }, { id: "pa", name: "Colégio Paraíso", color: BRAND.pa.color }, { id: "ou", name: "Outros", color: BRAND.ou.color }], demands: [], events: [] };
+    return { clients: [{ id: "cp", name: "Colégio Português", color: BRAND.cp.color }, { id: "fl", name: "Faculdade Lusófona", color: BRAND.fl.color }, { id: "pa", name: "Colégio Paraíso", color: BRAND.pa.color }, { id: "ou", name: "TI", color: BRAND.ou.color }], demands: [], events: [] };
   }
   function valid(d) { return d && Array.isArray(d.clients) && Array.isArray(d.demands) && Array.isArray(d.events); }
   var OLD_DEM = "Demanda aprovação";
@@ -1016,7 +1016,8 @@
   var IC_FILM = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 3v10M11 3v10M2 6h3M2 10h3M11 6h3M11 10h3"/></svg>';
   var IC_LAYERS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 14 5 8 8 2 5z"/><path d="M2.7 8.2 8 10.9l5.3-2.7M2.7 11.2 8 13.9l5.3-2.7"/></svg>';
   var IC_BRUSH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.7 2.3c-2.2.5-5 2.7-6.4 4.6l1.8 1.8c1.9-1.4 4.1-4.2 4.6-6.4a.47.47 0 0 0-.6-.6z"/><path d="M6.6 7.6c-1.4.2-2.3 1.2-2.5 2.6-.2 1.2-.8 1.9-1.9 2.3 1.1.9 2.6 1.2 3.8.7 1.3-.5 2.1-1.6 2.2-3z"/></svg>';
-  var TYPE_ICONS = { "V\u00eddeo": IC_FILM, "Motion Designer": IC_FILM, "Carrossel": IC_LAYERS, "Designer": IC_BRUSH, "Externa": IC_CAMERA };
+  var IC_DOTS = '<svg viewBox="0 0 16 16" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>';
+  var TYPE_ICONS = { "V\u00eddeo": IC_FILM, "Motion Designer": IC_FILM, "Carrossel": IC_LAYERS, "Designer": IC_BRUSH, "Externa": IC_CAMERA, "Outros": IC_DOTS };
   function typeTag(t) { return t ? '<span class="x-type">' + (TYPE_ICONS[t] || IC_FILM) + esc(t) + "</span>" : ""; }
   var LINK_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2.2-2.2a2.6 2.6 0 0 0-3.7-3.7l-.9.9M9.2 6.8a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.9-.9"/></svg>';
   var PLAY = '<span class="x-play" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.2v9.6L13 8z"/></svg></span>';
