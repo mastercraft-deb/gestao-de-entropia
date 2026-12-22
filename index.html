@@ -120,7 +120,7 @@
           <label class="x-field"><span>Título*</span><input class="x-in" id="dTitle" /></label>
           <div class="x-fix" id="dFixT" data-fix="dTitle" data-title><button class="x-btn x-fixbtn" type="button">Corrigir texto ✨</button><div class="x-fixpanel" role="region" aria-label="Correções do título" hidden></div></div>
           <div class="x-grid2">
-            <div class="x-field"><span>Cliente*</span><select class="x-in x-cli" id="dClient" aria-label="Cliente"></select>
+            <div class="x-field"><span>Cliente*</span><select class="x-in x-cli" id="dClient" multiple size="4" aria-label="Cliente (pode escolher mais de um)"></select>
             </div>
             <label class="x-field"><span>Tipo de conteúdo</span><select class="x-in" id="dType"></select></label>
           </div>
@@ -164,7 +164,7 @@
           <p class="x-err" id="dErr"></p>
           <div class="x-foot">
             <button class="x-del" type="button" id="dDel"></button>
-            <button class="x-btn" type="button" id="dCancel" data-close>Cancelar</button>
+            <button class="x-btn x-cancel" type="button" id="dCancel" data-close>Cancelar</button>
             <button class="x-cta" type="button" id="dSave">Salvar</button>
           </div>
         </form>
@@ -191,7 +191,7 @@
           <p class="x-err" id="eErr"></p>
           <div class="x-foot">
             <button class="x-del" type="button" id="eDel"></button>
-            <button class="x-btn" type="button" id="eCancel" data-close>Cancelar</button>
+            <button class="x-btn x-cancel" type="button" id="eCancel" data-close>Cancelar</button>
             <button class="x-cta" type="button" id="eSave">Salvar</button>
           </div>
         </form>
@@ -216,7 +216,7 @@
             <button class="x-btn" type="button" id="tCopy">Copiar dados</button>
           </div>
           <div class="x-foot">
-            <button class="x-btn" type="button" data-close id="tCancel">Cancelar</button>
+            <button class="x-btn x-cancel" type="button" data-close id="tCancel">Cancelar</button>
             <button class="x-cta" type="button" id="tSave">Criar acesso</button>
           </div>
         </form>
@@ -233,7 +233,7 @@
           <p class="x-err" id="uErr"></p>
           <div class="x-foot">
             <button class="x-del" type="button" id="uDel"></button>
-            <button class="x-btn" type="button" data-close>Cancelar</button>
+            <button class="x-btn x-cancel" type="button" data-close>Cancelar</button>
             <button class="x-cta" type="button" id="uSave">Salvar</button>
           </div>
         </form>
@@ -244,7 +244,7 @@
           <p id="confT">Excluir?</p>
           <p class="x-err" style="color:var(--text-secondary)">Esta ação não pode ser desfeita.</p>
           <div class="x-foot">
-            <button class="x-btn" type="button" id="confNo">Cancelar</button>
+            <button class="x-btn x-cancel" type="button" id="confNo">Cancelar</button>
             <button class="x-del" type="button" id="confYes"></button>
           </div>
         </form>
@@ -255,7 +255,7 @@
           <p id="aiConfT">Substituir a descrição atual?</p>
           <p class="x-err" style="color:var(--text-secondary)">O texto atual será trocado pelo novo roteiro e legenda.</p>
           <div class="x-foot">
-            <button class="x-btn" type="button" id="aiConfNo">Cancelar</button>
+            <button class="x-btn x-cancel" type="button" id="aiConfNo">Cancelar</button>
             <button class="x-cta" type="button" id="aiConfYes">Substituir</button>
           </div>
         </form>
