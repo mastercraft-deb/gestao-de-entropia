@@ -1173,19 +1173,27 @@
   var LBV = { z: 1, x: 0, y: 0 }, PAN = null;
   function lbZoomApply() { var img = $("#lbStage").querySelector("img"); if (img) img.style.transform = "translate(" + LBV.x + "px, " + LBV.y + "px) scale(" + LBV.z + ")"; }
   function lbZoomReset() { LBV.z = 1; LBV.x = 0; LBV.y = 0; lbZoomApply(); }
+  function lbFullReq(on) {
+    try {
+      if (on) {
+        var d = $("#mLb"), f = d.requestFullscreen || d.webkitRequestFullscreen || d.mozRequestFullScreen || d.msRequestFullscreen;
+        if (f) { var pr = f.call(d); if (pr && pr.catch) pr.catch(function () {}); }
+      } else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+    } catch (err) {}
+  }
   function openLb(list, i, title) {
     LB.list = list; LB.i = Math.max(0, Math.min(i, list.length - 1)); LB.title = title || "";
-    lbRender(); $("#mLb").showModal(); $("#lbClose").focus();
+    lbRender(); $("#mLb").showModal(); lbFullReq(true); $("#lbClose").focus();
   }
   function lbRender() {
     var m = LB.list[LB.i], n = LB.list.length, h, open = "";
     if (!m) return;
-    if (m.kind === "image") h = '<img src="' + sa(m.src) + '" alt="' + esc(mLabel(m, LB.i)) + '" />';
+    if (m.kind === "image") h = '<div class="x-lbimg"><img src="' + sa(m.src) + '" alt="' + esc(mLabel(m, LB.i)) + '" /></div>';
     else if (m.kind === "video") h = '<video src="' + sa(m.src) + '" controls playsinline preload="metadata"></video>';
     else {
       var L = linkInfo(m.url); open = m.url;
       if (L.type === "iframe") h = '<iframe class="' + (L.cls || "") + '" src="' + esc(L.embed) + '" title="' + esc(L.label) + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>';
-      else if (L.type === "image") h = '<img src="' + esc(L.embed) + '" alt="Imagem do link" />';
+      else if (L.type === "image") h = '<div class="x-lbimg"><img src="' + esc(L.embed) + '" alt="Imagem do link" /></div>';
       else if (L.type === "video") h = '<video src="' + esc(L.embed) + '" controls playsinline preload="metadata"></video>';
       else h = '<div class="x-lbnone"><p>Sem pré-visualização para este link (' + esc(L.label) + ').</p><a class="x-cta" href="' + esc(m.url) + '" target="_blank" rel="noopener">Abrir link</a></div>';
     }
@@ -1200,17 +1208,19 @@
   $("#lbPrev").addEventListener("click", function () { lbGo(-1); });
   $("#lbNext").addEventListener("click", function () { lbGo(1); });
   $("#lbClose").addEventListener("click", function () { $("#mLb").close(); });
-  $("#mLb").addEventListener("close", function () { $("#lbStage").innerHTML = ""; });
+  $("#lbFull").addEventListener("click", function () { lbFullReq(!document.fullscreenElement); });
+  document.addEventListener("fullscreenchange", function () { var b = $("#lbFull"); if (b) b.classList.toggle("is-on", !!document.fullscreenElement); });
+  $("#mLb").addEventListener("close", function () { lbFullReq(false); $("#lbStage").innerHTML = ""; });
   $("#mLb").addEventListener("keydown", function (e) {
     if (e.target.tagName === "VIDEO") return;
     if (e.key === "ArrowLeft") { e.preventDefault(); lbGo(-1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); lbGo(1); }
   });
-  $("#lbStage").addEventListener("click", function (e) { if (e.target === this) $("#mLb").close(); });
+  $("#lbStage").addEventListener("click", function (e) { if (DRAGGED) { DRAGGED = false; return; } if (e.target === this) $("#mLb").close(); });
   $("#lbStage").addEventListener("wheel", function (e) {
     if (!this.querySelector("img")) return;
     e.preventDefault();
-    var nz = Math.min(8, Math.max(1, LBV.z * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
+    var nz = Math.min(8, Math.max(0.25, LBV.z * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
     var r = this.getBoundingClientRect();
     var mx = e.clientX - r.left - r.width / 2, my = e.clientY - r.top - r.height / 2;
     var f = nz / LBV.z;
@@ -1218,16 +1228,20 @@
     if (LBV.z === 1) { LBV.x = 0; LBV.y = 0; }
     lbZoomApply();
   }, { passive: false });
+  var DRAGGED = false;
   $("#lbStage").addEventListener("pointerdown", function (e) {
-    var img = e.target;
-    if (img.tagName !== "IMG" || LBV.z <= 1 || e.button !== 0) return;
+    if (e.button !== 0 || LBV.z <= 1) return;
+    var t = e.target;
+    if (t.tagName === "VIDEO" || t.tagName === "IFRAME" || t.closest("button, a")) return;
     PAN = { x: e.clientX, y: e.clientY, ox: LBV.x, oy: LBV.y };
-    img.classList.add("is-pan");
+    DRAGGED = false;
+    var img = this.querySelector("img"); if (img) img.classList.add("is-pan");
     try { this.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
   });
   $("#lbStage").addEventListener("pointermove", function (e) {
     if (!PAN) return;
+    if (Math.abs(e.clientX - PAN.x) > 3 || Math.abs(e.clientY - PAN.y) > 3) DRAGGED = true;
     LBV.x = PAN.ox + (e.clientX - PAN.x); LBV.y = PAN.oy + (e.clientY - PAN.y);
     lbZoomApply();
   });
